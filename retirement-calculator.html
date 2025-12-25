@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annual Compounding Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color: #f7f7f7;
+    }
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 25px;
+      padding: 12px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #result {
+      margin-top: 30px;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    .highlight {
+      font-size: 28px;
+      color: #28a745;
+      font-weight: bold;
+    }
+    .monthly-interest {
+      font-size: 24px;
+      color: #d63384;
+      font-weight: bold;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #fce4ec;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .note {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+      font-style: italic;
+      text-align: center;
+    }
+    .compounding-note {
+      background-color: #fff3cd;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      color: #856404;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Annual Compounding Calculator</h1>
+
+    <label for="baseAmount">Initial Base Amount ($):</label>
+    <input type="number" id="baseAmount" placeholder="e.g. 10000" step="0.01" value="10000">
+
+    <label for="income">Monthly Income ($):</label>
+    <input type="number" id="income" placeholder="e.g. 5000" step="0.01" value="5000">
+
+    <label for="contributionRate">Contribution Rate (% of monthly income):</label>
+    <input type="number" id="contributionRate" placeholder="e.g. 23" step="0.1" min="0" max="100" value="23">
+
+    <label for="additionalMonthly">Additional Monthly Contribution ($):</label>
+    <input type="number" id="additionalMonthly" placeholder="e.g. 500" step="0.01" min="0" value="0">
+
+    <label for="interest">Annual Interest Rate (%):</label>
+    <input type="number" id="interest" placeholder="e.g. 7 for 7%" step="0.1" value="7">
+
+    <label for="years">Years of Contribution:</label>
+    <input type="number" id="years" placeholder="e.g. 10" step="1" min="1" value="10">
+
+    <button onclick="calculate()">Calculate Future Value</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function calculate() {
+      const baseAmount = parseFloat(document.getElementById('baseAmount').value) || 0;
+      const monthlyIncome = parseFloat(document.getElementById('income').value) || 0;
+      const contributionRatePercent = parseFloat(document.getElementById('contributionRate').value) || 23;
+      const additionalMonthly = parseFloat(document.getElementById('additionalMonthly').value) || 0;
+      const annualRatePercent = parseFloat(document.getElementById('interest').value) || 0;
+      const years = Math.floor(parseFloat(document.getElementById('years').value)) || 0;
+
+      // Validation
+      if (isNaN(monthlyIncome) || isNaN(annualRatePercent) || isNaN(years) || monthlyIncome < 0 || years <= 0 || additionalMonthly < 0) {
+        document.getElementById('result').innerHTML = '<span style="color:red;">Please enter valid non-negative numbers for all fields.</span>';
+        return;
+      }
+      if (contributionRatePercent < 0 || contributionRatePercent > 100) {
+        document.getElementById('result').innerHTML = '<span style="color:red;">Contribution rate must be between 0 and 100%.</span>';
+        return;
+      }
+
+      const contributionRate = contributionRatePercent / 100;
+      const monthlyFromIncome = monthlyIncome * contributionRate;
+      const totalMonthlyContribution = monthlyFromIncome + additionalMonthly;
+      const annualContribution = totalMonthlyContribution * 12;
+      const annualRate = annualRatePercent / 100;
+
+      let balance = baseAmount;
+      let totalContributions = 0;
+
+      // Simulate year by year
+      for (let year = 1; year <= years; year++) {
+        // Add this year's full contributions at the beginning
+        balance += annualContribution;
+        totalContributions += annualContribution;
+
+        // Apply full annual interest
+        balance += balance * annualRate;
+      }
+
+      const totalFutureValue = balance;
+
+      // Estimated monthly interest based on final balance
+      const estimatedMonthlyInterest = totalFutureValue * annualRate / 12;
+
+      // Display results
+      document.getElementById('result').innerHTML = `
+        <strong>Monthly Income:</strong> $${monthlyIncome.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br>
+        <strong>Monthly Contribution from Income (${contributionRatePercent}%):</strong> $${monthlyFromIncome.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br>
+        <strong>Additional Monthly Contribution:</strong> $${additionalMonthly.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br>
+        <strong>Total Monthly Contribution:</strong> $${totalMonthlyContribution.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br>
+        <strong>Annual Contribution:</strong> $${annualContribution.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br>
+        <strong>Total Contributions over ${years} years:</strong> $${totalContributions.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}<br><br>
+
+        <strong>Total Future Value after ${years} years:</strong><br>
+        <span class="highlight">$${totalFutureValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+
+        <div class="monthly-interest">
+          Estimated Monthly Interest:<br>
+          $${estimatedMonthlyInterest.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
